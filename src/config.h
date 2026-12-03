@@ -26,13 +26,13 @@
 #define PWM_PIN         3        // GPIO3 -> fan PWM control input (blue wire)
 #define PWM_FREQ_HZ     25000    // Intel 4-wire fan spec: 21-28 kHz, target 25 kHz
 #define PWM_RESOLUTION  10       // duty steps = 2^10 = 1024
-#define FAN_MIN_DUTY_PCT 10      // most 12 V fans stall below ~10-15 %
+#define FAN_MIN_DUTY_PCT 0       // 0 = fan fully off; raise if your fan needs a floor
 #define FAN_MAX_DUTY_PCT 100
 #define FAN_CURVE       1.0      // 1.0 = linear, >1 slow at bottom, <1 fast at bottom
 
 // Potentiometer / ADC -----------------------------------------------------
 #define POT_PIN         4        // GPIO4, pot wiper 0 - 3.3 V
-#define ADC_MV_FULL     3300     // mV that counts as full pot travel
+#define ADC_MV_FULL     2870     // measured wiper max (2876 mV) = 100 % of travel
 #define ADC_SAMPLES     8        // moving-average window
 #define ADC_INTERVAL_MS 50       // one ADC sample every 50 ms
 #define ADC_ATTENUATION ADC_11db
