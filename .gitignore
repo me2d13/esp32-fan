@@ -1,0 +1,5 @@
+# PlatformIO build artifacts
+.pio/
+
+# WiFi credentials - never commit these
+src/secrets.h
