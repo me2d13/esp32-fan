@@ -40,20 +40,18 @@ The board has a DHCP reservation at **192.168.40.15**.
 
 ## Upload
 
-USB (first flash, or if WiFi is unreachable):
+OTA over WiFi (no USB needed, port 8266) - this is what `platformio.ini` is set to:
 
 ```
 pio run -t upload
 ```
 
-OTA over WiFi (no USB needed, port 8266):
+If the board has no network yet, comment out `upload_port` in `platformio.ini` and flash
+over USB:
 
 ```
-pio run -t upload --upload-port 192.168.40.15
+pio run -t upload --upload-port COM10
 ```
-
-To make OTA the default, set `upload_port = 192.168.40.15` in `platformio.ini`
-(it currently says `COM10`).
 
 ## Known gotchas
 
