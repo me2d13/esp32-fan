@@ -13,12 +13,14 @@ its state over the LAN (HTML page + JSON). Firmware can be reflashed over WiFi (
 | Fan PWM control input (blue wire) | **GPIO3** | the pin only carries the control signal, it does not power the fan |
 
 Fan drive: 25 kHz PWM (Intel 4-wire fan spec: 21-28 kHz target 25 kHz), 10-bit duty,
-8-sample moving average at 50 ms. Duty is clamped to 10-100 % because most 12 V fans
-stall below ~10 %. The fan's control input is pulled up to ~5 V inside the fan, so a
-3.3 V GPIO is enough - the fan reads anything above 0.8 V as "high".
+8-sample moving average at 50 ms. Duty runs 0-100 % straight from the pot; the ADC is
+scaled so the measured wiper maximum (2870 mV) equals full duty. Raise
+`FAN_MIN_DUTY_PCT` if your fan needs a floor to stay running.
 
 **Verified:** at 25 Hz the fan did not respond at all; the same pin driven permanently
-high spun it at full speed. 25 kHz is what the fan expects.
+high spun it at full speed. 25 kHz is what the fan expects. The fan pulls its control
+input up to ~5 V internally and treats anything above 0.8 V as high, so a 3.3 V GPIO
+drives it fine.
 
 ## Configuration
 
