@@ -18,8 +18,13 @@
 #define WEB_PORT        80
 
 // Fan / PWM ---------------------------------------------------------------
+// Bench test: a value > 0 drives that GPIO as a plain digital HIGH and skips PWM
+// entirely. Set back to 0 for normal potentiometer control.
+#define TEST_HIGH_PIN   0
+// GPIO2, GPIO8 and GPIO9 are strapping pins (read at reset) - avoid them.
+// GPIO0, 1, 3, 4, 5, 6, 7, 10 are free general-purpose pins.
 #define PWM_PIN         3        // GPIO3 -> fan PWM control input (blue wire)
-#define PWM_FREQ_HZ     25       // Intel fan spec: 20-100 Hz
+#define PWM_FREQ_HZ     25000    // Intel 4-wire fan spec: 21-28 kHz, target 25 kHz
 #define PWM_RESOLUTION  10       // duty steps = 2^10 = 1024
 #define FAN_MIN_DUTY_PCT 10      // most 12 V fans stall below ~10-15 %
 #define FAN_MAX_DUTY_PCT 100

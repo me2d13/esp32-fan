@@ -13,9 +13,11 @@ static String statusJson() {
   j += "{\"pot_mv\":";        j += String(fanPotMv());
   j += ",\"pot_pct\":";       j += String(fanPotPct());
   j += ",\"fan_duty_pct\":";  j += String(fanDutyPct());
+  j += ",\"override_pct\":";  j += String(fanOverridePct());
   j += ",\"fan_duty_raw\":";  j += String(fanDutyRaw());
   j += ",\"ledc_max\":";      j += String(fanLedcMax());
-  j += ",\"pwm_freq_hz\":";   j += String(PWM_FREQ_HZ);
+  j += ",\"pwm_freq_hz\":";   j += String(fanPwmFreqHz());
+  j += ",\"pwm_mode\":";      j += (TEST_HIGH_PIN > 0 ? "\"static-high\"" : "\"pwm\"");
   j += ",\"uptime_s\":";      j += String(millis() / 1000);
   j += ",\"heap_free\":";     j += String(ESP.getFreeHeap());
   j += ",\"wifi_connected\":"; j += (WiFi.isConnected() ? "true" : "false");
@@ -64,11 +66,26 @@ static String statusPage() {
   h += "/";
   h += String(fanLedcMax());
   h += R"html(, )html";
-  h += String(PWM_FREQ_HZ);
+  h += String(fanPwmFreqHz());
   h += R"html( Hz)</td></tr>
   <tr><th></th><td class="bar"><i style="width:)html";
   h += String(fanDutyPct());
   h += R"html(%"></i></td></tr>
+  <tr><th>Mode</th><td>)html";
+  if (fanOverridePct() < 0) {
+    h += "potentiometer";
+  } else {
+    h += "manual " + String(fanOverridePct()) + " %";
+  }
+  h += R"html(</td></tr>
+  <tr><th>Test</th><td class="note">
+    <a href="/set?duty=0">0%</a> -
+    <a href="/set?duty=25">25%</a> -
+    <a href="/set?duty=50">50%</a> -
+    <a href="/set?duty=75">75%</a> -
+    <a href="/set?duty=100">100%</a> -
+    <a href="/set?duty=auto">pot</a>
+  </td></tr>
   <tr><th>WiFi</th><td>)html";
   h += WiFi.localIP().toString();
   h += R"html( RSSI )html";
@@ -89,6 +106,13 @@ static String statusPage() {
 void webInit() {
   server.on("/", []() { server.send(200, "text/html", statusPage()); });
   server.on("/api/status", []() { server.send(200, "application/json", statusJson()); });
+  server.on("/set", []() {
+    const String duty = server.arg("duty");
+    int32_t percent = (duty == "auto") ? -1 : duty.toInt();
+    if (percent < 0 || percent > 100) percent = -1;
+    fanOverride(percent);
+    server.send(200, "text/html", statusPage());
+  });
 }
 
 void webStart() {
